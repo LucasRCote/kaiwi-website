@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Calendar from '../components/Calendar.astro';
+import SignupForm from '../components/SignupForm.astro';
+import DonateButton from '../components/DonateButton.astro';
+import PhotoStrip from '../components/PhotoStrip.astro';
+import { volunteerHero, nativePlants } from '../data/photos';
+---
+
+<Layout title="Get Involved" description="Find volunteer events caring for the Kaiwi Coast and sign up to stay in touch.">
+  <PageHero title="Get Involved" image={volunteerHero} />
+  <main>
+    <section class="wrap">
+      <h2>Upcoming events</h2>
+      <Calendar />
+    </section>
+
+    <section class="wrap two">
+      <div>
+        <h2>Stay in touch</h2>
+        <p class="lead">Get news about Kaiwi and new volunteer opportunities.</p>
+        <SignupForm />
+      </div>
+      <aside>
+        <h2>Support the work</h2>
+        <p class="lead">Donations help Livable Maunalua Hui protect and care for Kaiwi.</p>
+        <DonateButton label="Donate to LMH" />
+      </aside>
+    </section>
+
+    <section class="wrap">
+      <h2>What you’ll be caring for</h2>
+      <p class="lead">Native plants like these grow along the Kaiwi Coast.</p>
+      <PhotoStrip images={nativePlants} />
+    </section>
+  </main>
+</Layout>
+
+<style>
+  section { padding-top: 40px; padding-bottom: 8px; }
+  .two { display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; align-items: start; }
+  aside { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 58ch; }
+  @media (max-width: 800px) { .two { grid-template-columns: 1fr; gap: 24px; } }
+</style>

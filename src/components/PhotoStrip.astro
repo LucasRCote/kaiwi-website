@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/photos';
+
+interface Props { images: Photo[] }
+const { images } = Astro.props;
+---
+
+<ul class="strip">
+  {images.map((img) => (
+    <li><Image src={img.src} alt={img.alt} widths={[320, 480, 640]} sizes="(min-width: 800px) 33vw, 50vw" format="webp" quality={70} loading="lazy" /></li>
+  ))}
+</ul>
+
+<style>
+  .strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .strip :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); display: block; }
+  @media (max-width: 560px) { .strip { grid-template-columns: repeat(2, 1fr); } }
+</style>

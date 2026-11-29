@@ -1,10 +1,65 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PagePlaceholder from '../components/PagePlaceholder.astro';
+import PageHero from '../components/PageHero.astro';
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import { historyHero, plaque, communityEvent, communityPanel } from '../data/photos';
 ---
 
-<Layout title="History of Kaiwi">
-  <PagePlaceholder title="History of Kaiwi" intro="How a community protected the Kaiwi Coast.">
-    Coming soon: the timeline and story of the Kaiwi Coast.
-  </PagePlaceholder>
+<Layout title="History" description="How a community came together to protect the Kaiwi Coast.">
+  <PageHero title="History of Kaiwi" image={historyHero} />
+  <main>
+    <section class="wrap">
+      <h2>They Saved the Ka Iwi Coast</h2>
+      <p class="lead">A short film (about 6 minutes) on how residents, conservation groups, and agencies worked together to protect the coast.</p>
+      <div class="video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${site.filmId}`}
+          title="They Saved the Ka Iwi Coast"
+          loading="lazy"
+          allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+      <p class="hint"><a href={`https://www.youtube.com/watch?v=${site.filmId}`} target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>
+    </section>
+
+    <section class="wrap two">
+      <figure>
+        <Image src={plaque.src} alt={plaque.alt} widths={[480, 800, 1200]} sizes="(min-width: 800px) 50vw, 100vw" format="webp" quality={78} loading="lazy" />
+      </figure>
+      <div>
+        <h2>Honoring the community</h2>
+        <p>
+          A bronze plaque at Makapuʻu, placed in 2018, thanks the many residents from all parts of Oʻahu who, over four
+          decades, opposed urban development along the Ka Iwi coast, mauka to makai.
+        </p>
+        <p>Their aloha ʻāina protected the landscape, the native plant habitats, and the cultural and historic values of Ka Iwi for generations to come.</p>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>People power</h2>
+      <p class="lead">Community gatherings keep the story and the work going.</p>
+      <div class="events">
+        <Image src={communityEvent.src} alt={communityEvent.alt} widths={[480, 800, 1200]} sizes="(min-width: 800px) 50vw, 100vw" format="webp" quality={72} loading="lazy" />
+        <Image src={communityPanel.src} alt={communityPanel.alt} widths={[480, 800, 1200]} sizes="(min-width: 800px) 50vw, 100vw" format="webp" quality={72} loading="lazy" />
+      </div>
+    </section>
+  </main>
 </Layout>
+
+<style>
+  section { padding-top: 40px; padding-bottom: 8px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 58ch; }
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .hint { margin: 10px 0 0; font-size: 0.92rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  figure { margin: 0; }
+  figure :global(img) { width: 100%; height: auto; border-radius: var(--radius); display: block; }
+  .events { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .events :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); display: block; }
+  @media (max-width: 800px) { .two, .events { grid-template-columns: 1fr; } }
+</style>

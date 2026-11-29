@@ -1,0 +1,54 @@
+---
+import { site } from '../data/site';
+
+const ready = !site.signupUrl.includes('YOUR_WEBHOOK_ID');
+---
+
+<form class="signup" action={site.signupUrl} method="POST">
+  <div class="grid">
+    <label>First name <span class="req">(required)</span>
+      <input name="first_name" autocomplete="given-name" required />
+    </label>
+    <label>Email <span class="req">(required)</span>
+      <input name="email" type="email" autocomplete="email" required />
+    </label>
+    <label>Phone <input name="phone" type="tel" autocomplete="tel" /></label>
+    <label>Address <input name="address_line1" autocomplete="address-line1" /></label>
+    <label>Address line 2 <input name="address_line2" autocomplete="address-line2" /></label>
+    <label>City <input name="city" autocomplete="address-level2" /></label>
+    <label>State / province / region <input name="region" autocomplete="address-level1" /></label>
+    <label>ZIP / postal code <input name="postal_code" autocomplete="postal-code" /></label>
+    <label>Country <input name="country" autocomplete="country-name" /></label>
+  </div>
+
+  <p class="trap" aria-hidden="true">
+    <label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+
+  <p class="note">
+    We don’t share your information outside Livable Maunalua Hui. Your address is optional and helps us
+    understand the communities interested in our work.
+  </p>
+  <button class="btn" type="submit" disabled={!ready}>{ready ? 'Sign up for updates' : 'Sign-up opens soon'}</button>
+</form>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-weight: 600; font-size: 0.92rem; }
+  .req { font-weight: 400; color: var(--muted); }
+  input { width: 100%; margin-top: 4px; padding: 9px; border: 1.5px solid var(--line); border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
+  .trap { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+  .note { color: var(--muted); font-size: 0.9rem; margin: 14px 0; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLFormElement>('form.signup').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        const trap = form.elements.namedItem('bot-field') as HTMLInputElement | null;
+        if (trap && trap.value) e.preventDefault();
+      });
+    });
+  });
+</script>

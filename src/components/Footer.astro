@@ -1,0 +1,18 @@
+---
+import { site } from '../data/site';
+
+const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(site.builtBy);
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>{site.name}, a project of {site.org}.</p>
+    <p>Website created by WPI students {names} in partnership with {site.org}.</p>
+    {site.photoCredit && <p>{site.photoCredit}</p>}
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
+  p { margin: 0 0 4px; }
+</style>

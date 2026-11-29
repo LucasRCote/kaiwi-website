@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import DonateButton from './DonateButton.astro';
+import { site } from '../data/site';
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/get-involved', label: 'Get Involved' },
+  { href: '/history', label: 'History' },
+];
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <Image src={logo} alt="" width={40} height={40} />
+      <span>{site.name}</span>
+    </a>
+    <nav aria-label="Main">
+      {nav.map((item) => (
+        <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <DonateButton />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 1.3rem Georgia, serif; color: var(--ink); text-decoration: none; }
+  .brand :global(img) { width: 40px; height: 40px; }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 22px; }
+  nav a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 500; padding: 4px 0; border-bottom: 3px solid transparent; }
+  nav a:not(.btn):hover { color: var(--sea); }
+  nav a[aria-current='page'] { border-bottom-color: var(--gold); }
+  nav :global(.btn) { padding: 7px 16px; }
+</style>
