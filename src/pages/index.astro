@@ -3,6 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import Carousel from '../components/Carousel.astro';
 import { Image } from 'astro:assets';
 import { carousel, storyPhotos } from '../data/photos';
+import { site } from '../data/site';
+
+const introParagraphs = [
+  'The Kaiwi Coast stretches along the southeastern shore of Oʻahu. Its uplands and shoreline form a connected landscape, from mauka to makai, with native plant habitats and places of cultural and historical significance. For decades, residents from across Oʻahu came together to protect this coast from urban development.',
+  'That work continues today, as local organizations and volunteers still care for the land and restore native habitat. Explore the coast’s history or find an upcoming volunteer event to take part in its care.',
+];
 
 const stories = [
   {
@@ -16,8 +22,9 @@ const stories = [
     title: 'A community that spoke up',
     text: 'Residents from all parts of Oʻahu stood up for this coast. Their efforts are why it is protected today.',
     photo: storyPhotos.community,
-    href: '/history',
+    href: `https://www.youtube.com/watch?v=${site.filmId}`,
     cta: 'Watch the film',
+    newTab: true,
   },
   {
     title: 'Come be part of it',
@@ -40,6 +47,9 @@ const stories = [
   </Carousel>
 
   <main>
+    <div class="wrap coast-intro">
+      {introParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
     <section class="wrap stories">
       {stories.map((s) => (
         <article>
@@ -47,7 +57,11 @@ const stories = [
           <div class="body">
             <h2>{s.title}</h2>
             <p>{s.text}</p>
-            <a href={s.href}>{s.cta} →</a>
+            <!-- Adds the ability to make a link open in a new tab if the boolean newTab is set to true. -->
+            <a href={s.href}
+              target={s.newTab ? '_blank' : undefined}
+              rel={s.newTab ? 'noopener noreferrer' : undefined}
+            > {s.cta} → </a>
           </div>
         </article>
       ))}
@@ -56,6 +70,7 @@ const stories = [
 </Layout>
 
 <style>
+   .coast-intro p {font-size: 1.25rem;}
   .stories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-top: 48px; padding-bottom: 32px; }
   article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
   article :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
