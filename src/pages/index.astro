@@ -1,22 +1,67 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Calendar from '../components/Calendar.astro';
+import Carousel from '../components/Carousel.astro';
+import { Image } from 'astro:assets';
+import { carousel, storyPhotos } from '../data/photos';
+
+const stories = [
+  {
+    title: 'Mauka to makai',
+    text: 'From the mountain lands above to the shoreline below, Kaiwi is cared for as one connected landscape.',
+    photo: storyPhotos.mauka,
+    href: '/history',
+    cta: 'Read the history',
+  },
+  {
+    title: 'A community that spoke up',
+    text: 'Residents from all parts of Oʻahu stood up for this coast. Their efforts are why it is protected today.',
+    photo: storyPhotos.community,
+    href: '/history',
+    cta: 'Watch the film',
+  },
+  {
+    title: 'Come be part of it',
+    text: 'Kaiwi is a living place. Volunteers plant, clear, and care for it throughout the year, and there is room for you.',
+    photo: storyPhotos.living,
+    href: '/get-involved',
+    cta: 'Find an event',
+  },
+];
 ---
 
-<Layout title="Volunteer">
-  <div class="page-head">
-    <div class="wrap">
-      <h1>Kaiwi Coast</h1>
-      <p class="lede">
-        Volunteer events from every group caring for the coast. Pick an event and sign up.
-      </p>
+<Layout>
+  <Carousel images={carousel}>
+    <h1>Kaiwi Coast</h1>
+    <p>A living part of our community, protected by the people who love it. Come be part of it.</p>
+    <div class="row">
+      <a class="btn gold" href="/get-involved">See upcoming events</a>
+      <a class="btn" href="/history">Learn the history</a>
     </div>
-  </div>
+  </Carousel>
+
   <main>
-    <section>
-      <div class="wrap">
-        <Calendar />
-      </div>
+    <section class="wrap stories">
+      {stories.map((s) => (
+        <article>
+          <Image src={s.photo.src} alt={s.photo.alt} widths={[400, 640, 800]} sizes="(min-width: 800px) 33vw, 100vw" format="webp" quality={70} loading="lazy" />
+          <div class="body">
+            <h2>{s.title}</h2>
+            <p>{s.text}</p>
+            <a href={s.href}>{s.cta} →</a>
+          </div>
+        </article>
+      ))}
     </section>
   </main>
 </Layout>
+
+<style>
+  .stories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-top: 48px; padding-bottom: 32px; }
+  article { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  article :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .body { padding: 18px 20px 22px; }
+  h2 { font-size: 1.4rem; }
+  .body p { color: var(--muted); margin: 0 0 12px; }
+  .body a { font-weight: 600; }
+  @media (max-width: 800px) { .stories { grid-template-columns: 1fr; } }
+</style>

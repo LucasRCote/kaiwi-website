@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/photos';
+
+interface Props { images: Photo[] }
+const { images } = Astro.props;
+---
+
+<section class="carousel" aria-roledescription="carousel" aria-label="Photos of the Kaiwi Coast" data-carousel>
+  <ul class="track" tabindex="0" aria-label="Photo slides. Use the left and right arrow keys to browse.">
+    {images.map((img, i) => (
+      <li class="slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${images.length}`}>
+        <Image
+          src={img.src}
+          alt={img.alt}
+          widths={[640, 1024, 1600, 1920]}
+          sizes="100vw"
+          format="webp"
+          quality={72}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : 'auto'}
+        />
+      </li>
+    ))}
+  </ul>
+
+  <div class="overlay"><div class="wrap"><slot /></div></div>
+
+  <div class="controls">
+    <button type="button" data-prev aria-label="Previous photo">‹</button>
+    <button type="button" data-toggle aria-label="Pause slideshow">Pause</button>
+    <button type="button" data-next aria-label="Next photo">›</button>
+  </div>
+</section>
+
+<style>
+  .carousel { position: relative; background: #0a2a2e; }
+  .track {
+    list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto;
+    scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; scroll-snap-align: start; height: clamp(360px, 62vw, 660px); }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .overlay {
+    position: absolute; inset: 0; pointer-events: none; display: flex; align-items: flex-end;
+    background: linear-gradient(to top, rgba(5, 25, 28, 0.78) 0%, rgba(5, 25, 28, 0.25) 55%, rgba(5, 25, 28, 0) 100%);
+    color: #fff; padding-bottom: 56px;
+  }
+  .overlay > .wrap { width: 100%; }
+  .overlay :global(h1) { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
+  .overlay :global(p) { max-width: 52ch; margin: 0 0 16px; font-size: 1.1rem; }
+  .overlay :global(a) { pointer-events: auto; }
+  .overlay :global(.row) { display: flex; gap: 12px; flex-wrap: wrap; }
+  .controls { position: absolute; right: 16px; bottom: 14px; display: flex; gap: 8px; align-items: center; }
+  .controls button {
+    background: rgba(255, 255, 255, 0.92); color: var(--ink); border: 0; border-radius: 99px;
+    min-width: 40px; height: 40px; padding: 0 14px; font: 600 0.95rem system-ui, sans-serif; cursor: pointer;
+  }
+  .controls button:hover { background: #fff; }
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
+</style>
+
+<script>
+  let timer: number | undefined;
+
+  function initCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+      const track = root.querySelector<HTMLElement>('.track')!;
+      const slides = track.children.length;
+      const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let paused = reduced;
+      let hovering = false;
+
+      const current = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = (i: number) => track.scrollTo({ left: ((i + slides) % slides) * track.clientWidth });
+      const label = () => {
+        toggle.textContent = paused ? 'Play' : 'Pause';
+        toggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      };
+
+      root.querySelector('[data-prev]')!.addEventListener('click', () => go(current() - 1));
+      root.querySelector('[data-next]')!.addEventListener('click', () => go(current() + 1));
+      toggle.addEventListener('click', () => { paused = !paused; label(); });
+      root.addEventListener('mouseenter', () => (hovering = true));
+      root.addEventListener('mouseleave', () => (hovering = false));
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
+      });
+
+      label();
+      window.clearInterval(timer);
+      timer = window.setInterval(() => {
+        if (!paused && !hovering && !root.contains(document.activeElement)) go(current() + 1);
+      }, 5500);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCarousels);
+  document.addEventListener('astro:before-swap', () => window.clearInterval(timer));
+</script>
